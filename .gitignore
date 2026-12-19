@@ -2,6 +2,7 @@
 includes/config.php
 storage/att/*
 !storage/att/.gitkeep
+storage/sched/*
 state/*
 !state/.gitkeep
 error_log
