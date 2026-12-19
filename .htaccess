@@ -1,0 +1,38 @@
+# d0pamail
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# root domain notice: d3x.team and www.d3x.team show the rename page
+RewriteCond %{HTTP_HOST} ^(www\.)?d3x\.team$ [NC]
+RewriteRule ^ renamed.html [L]
+# serve the whole site only on the hidden host (blocks direct IP and other hosts)
+RewriteCond %{HTTP_HOST} !^mango-orbit-5837\.d3x\.team$ [NC]
+RewriteRule ^ - [F]
+</IfModule>
+
+# protect includes / storage / state / config
+<FilesMatch "^(config\.php|db\.php|helpers\.php|mailer\.php|helpers_standalone\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# no direct access to private dirs (if web-accessible copy ever exists)
+RedirectMatch 404 ^/includes/
+RedirectMatch 404 ^/storage/
+RedirectMatch 404 ^/state/
+RedirectMatch 404 ^/cron/
+RedirectMatch 404 ^/pipe/
+
+# generous upload limits for attachments (2MB per file enforced by app anyway)
+<IfModule lsapi_php.c>
+</IfModule>
+
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set Referrer-Policy "same-origin"
+</IfModule>
+
+ErrorDocument 404 /
